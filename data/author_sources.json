@@ -1,0 +1,10 @@
+{
+  "upstream_repository": "https://github.com/mufarhan/stable_tree_labelling.git",
+  "upstream_revision": "5a9f96c3ea17d89d98af8b0a86297f40e460979d",
+  "upstream_sources": {
+    "src/road_network.cpp": "3dfa19955ef03f660288f96a727d9d1d8d53d94a5ce25269a178025d02ac77f5",
+    "src/road_network.h": "b302c492cc2ebfd8041e074b7839acd49afd6577e9e21d082f2559d35c2b3f42",
+    "src/util.cpp": "f068ca7239e1c3d813f074e9ac448e9ce9f7fb118ca0ec5f784ccf0ed1f012a7",
+    "src/util.h": "9fa3806e59525c2b544dadd6c630dbc5763f6dc9d402389ec6cd696897f79304"
+  }
+}

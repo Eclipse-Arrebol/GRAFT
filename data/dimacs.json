@@ -1,0 +1,65 @@
+{
+  "NY": {
+    "filename": "USA-road-d.NY.gr.gz",
+    "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.NY.gr.gz",
+    "bytes": 3667907,
+    "sha256": "7b2446c7ffe6179efbc42af6812448e8cb782f12968ca2bb1d50d979343056d4",
+    "checksum_status": "locked from original distance-graph archive"
+  },
+  "BAY": {
+    "filename": "USA-road-d.BAY.gr.gz",
+    "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.BAY.gr.gz",
+    "sha256": null,
+    "bytes": null,
+    "checksum_status": "requires explicit verified --sha256; no original archive available"
+  },
+  "COL": {
+    "filename": "USA-road-d.COL.gr.gz",
+    "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.COL.gr.gz",
+    "sha256": null,
+    "bytes": null,
+    "checksum_status": "requires explicit verified --sha256; no original archive available"
+  },
+  "FLA": {
+    "filename": "USA-road-d.FLA.gr.gz",
+    "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.FLA.gr.gz",
+    "bytes": 14448759,
+    "sha256": "a42e4e71e3d46eaf9a1d33270aa69d52207b75521525774bde1ac4c8fe804d47",
+    "checksum_status": "locked from original distance-graph archive"
+  },
+  "CAL": {
+    "filename": "USA-road-d.CAL.gr.gz",
+    "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.CAL.gr.gz",
+    "bytes": 26974023,
+    "sha256": "bb79eba9185ae399f2d885c4d71ca7e42d39787d9eee66b9bf579e5d747f0d76",
+    "checksum_status": "locked from original distance-graph archive"
+  },
+  "E": {
+    "filename": "USA-road-d.E.gr.gz",
+    "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.E.gr.gz",
+    "bytes": 51710551,
+    "sha256": "d2e59a82ec5892491d4bfe1e30b0fd3344ae5864e783eb225a843bc5368fe17d",
+    "checksum_status": "locked from original distance-graph archive"
+  },
+  "W": {
+    "filename": "USA-road-d.W.gr.gz",
+    "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.W.gr.gz",
+    "bytes": 90580736,
+    "sha256": "aeb7d846467dac4945b760c9d6a30fff46a743fb71c9d1256dfb97da471fb42d",
+    "checksum_status": "locked from original distance-graph archive"
+  },
+  "CTR": {
+    "filename": "USA-road-d.CTR.gr.gz",
+    "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.CTR.gr.gz",
+    "sha256": null,
+    "bytes": null,
+    "checksum_status": "requires explicit verified --sha256; no original archive available"
+  },
+  "USA": {
+    "filename": "USA-road-d.USA.gr.gz",
+    "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.USA.gr.gz",
+    "sha256": null,
+    "bytes": null,
+    "checksum_status": "requires explicit verified --sha256; no original archive available"
+  }
+}

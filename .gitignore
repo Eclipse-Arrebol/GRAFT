@@ -1,0 +1,5 @@
+/build*/
+/data/raw/
+/data/generated/
+__pycache__/
+*.pyc
