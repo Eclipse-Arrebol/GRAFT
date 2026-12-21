@@ -1,173 +1,196 @@
-# Stable Tree Labels
+# GRAFT
 
-Exact shortest-path labels on a topology-only separator tree, with CPU reference
-checks and optional CUDA maintenance. The graph has positive integer road weights;
-updates change existing roads and leave the topology fixed.
+**Fast GPU Maintenance of Tree Labels for Dynamic Road Networks**
 
-The index stores induced-subgraph distances to ancestor separators, including the
-suffix domain inside each ordered bag. It does not construct road shortcuts.
-Pendant degree-one forests use Euler intervals, a Fenwick tree, and binary lifting.
+GRAFT answers exact shortest-distance queries on undirected road graphs whose
+edge weights change in batches. It builds a separator tree once, uses dense
+interface matrices to maintain its labels, and can recover omitted labels on
+demand. The CPU build provides topology preparation and an independent reference
+implementation for correctness checks.
 
-## Features
+## Key features
 
-- A single deterministic builder: iterative degree-one contraction, balance 0.20,
-  leaf size 16, one BFS axis, and a four-axis retry when pinned terminals touch.
-- All labels or only boundary rows (`P`), with direct construction of either form.
-- Explicit full, incremental push, and incremental pull GPU updates. There is no
-  automatic dispatch policy.
-- Direct queries and LCA-grouped, deduplicated tile expansion with a configurable
-  cache budget. All-label queries keep the same direct kernel for either method.
-- 64-bit label and matrix offsets, grouped bag rows, and a global-memory closure
-  path for nodes that exceed shared memory.
-- A CPU Schur/Floyd oracle and exhaustive small-graph Dijkstra tests.
+- Fixed-topology preprocessing with degree-one peeling and a separator tree.
+- Full materialization (**All**) or boundary-row partial materialization (**P**).
+- Full recomputation, incremental push, and incremental pull on a single GPU.
+- Direct and grouped query recovery for P, with a configurable tile cache.
+- Small-graph checks against Dijkstra and separate generic and paper input generators.
 
-## Build
+## Repository structure
 
-A CPU build needs CMake 3.24+, a C++20 compiler, Python 3 for data/test scripts, and
-zlib development headers. CUDA is not needed for configuration, building, or CPU tests.
+| Path | Contents |
+| --- | --- |
+| [include/graft/](include/graft/) | Public C++ headers and legacy forwarding headers. Implementation headers live in [detail/](include/graft/detail/). |
+| [src/](src/) | Graph IO, peeled forests, metadata, CPU reference, and CUDA integration |
+| [tools/](tools/) | CLI and paper workload generator |
+| [tests/](tests/) | CPU, CLI, and optional CUDA correctness tests |
+| [examples/](examples/) | A seven-vertex graph, updates, queries, and runnable examples |
+| [scripts/](scripts/) and [data/](data/) | DIMACS acquisition, checksums, and the legacy NY case template |
+| [docs/](docs/) | File formats, algorithm notes, experiment mapping, and dependency provenance |
+
+## Requirements and build
+
+Use Linux with CMake 3.24+, a C++20 compiler, and zlib development headers.
+Python 3 enables the data script and CLI test. CUDA builds also need a compatible
+NVIDIA driver, the CUDA Toolkit with CUB, and a host compiler supported by NVCC.
+
+### CPU only
 
 ```sh
-cmake -S . -B build_cpu -DCMAKE_BUILD_TYPE=Release -DSTL_ENABLE_CUDA=OFF
-cmake --build build_cpu -j
+cmake -S . -B build_cpu -DCMAKE_BUILD_TYPE=Release -DGRAFT_ENABLE_CUDA=OFF
+cmake --build build_cpu -j2
 ctest --test-dir build_cpu -L cpu --output-on-failure
 ```
 
-For CUDA, provide a CUDA toolkit with CUB and a supported compiler. Architectures
-are configurable; use the architecture of the device that will run the index.
+### CUDA
 
 ```sh
 cmake -S . -B build_gpu -DCMAKE_BUILD_TYPE=Release \
-  -DSTL_ENABLE_CUDA=ON -DSTL_CUDA_ARCHITECTURES=120
-cmake --build build_gpu -j
-ctest --test-dir build_gpu -R '^gpu$' --output-on-failure
-ctest --test-dir build_gpu -L memcheck --output-on-failure
-ctest --test-dir build_gpu -L racecheck --output-on-failure
+  -DGRAFT_ENABLE_CUDA=ON -DGRAFT_CUDA_ARCHITECTURES=120
+cmake --build build_gpu -j2
 ```
 
-The sanitizer tests are separate CTest labels. They force the global-memory
-upward path, bags larger than 36, row grouping, push/pull updates, and cache splitting.
-Run GPU tests serially when a device is shared. An external runner can provide
-resource monitoring and mutual exclusion; none is embedded in this library.
+Replace `120` with the compute capability of your target GPU without the decimal
+point. The loadable code must match the execution device and the toolkit must
+support that target. Use `native` when a supported build GPU is visible, or use
+a quoted semicolon-separated list for multiple architectures. A toolkit default
+can also be selected through `CMAKE_CUDA_ARCHITECTURES` on a fresh build.
+Use separate build directories for CPU and CUDA. To omit tests or examples, set
+`GRAFT_BUILD_TESTS=OFF` or `GRAFT_BUILD_EXAMPLES=OFF`.
 
 ## Quick start
 
-Normalized graphs are text: `vertex_count road_count`, followed by zero-based
-`u v weight` roads. `prepare` also reads DIMACS distance `.gr` and `.gr.gz`, converts
-to undirected roads, keeps the minimum parallel-arc weight, sorts endpoints, removes
-self arcs, and retains every vertex.
+```sh
+build_cpu/graft prepare examples/roads.txt build_cpu/tiny
+build_cpu/graft check build_cpu/tiny/metadata.bin
+build_cpu/graft_demo examples/roads.txt examples/cases.txt examples/queries.txt
+```
+
+The demo applies each case to the original metric, verifies the expected distances,
+and restores the original road weights. It uses the CPU reference and needs no
+downloaded data. The CUDA example runs the same cases using P/Pull, and checks
+both query methods.
 
 ```sh
-build_cpu/stl prepare graph.txt data/generated/demo
-build_cpu/stl check data/generated/demo/metadata.bin
-build_gpu/stl update-bench data/generated/NY/metadata.bin data/ny_cases.txt p pull 3
-build_gpu/stl query-bench data/generated/NY/metadata.bin data/generated/NY/queries.bin \
-  p grouped_cache 3 67108864
+build_gpu/graft_demo_gpu examples/roads.txt examples/cases.txt examples/queries.txt
 ```
 
-`prepare` writes `metadata.bin` and `tree.structure`, without constructing a full
-label array. `generate` takes the supplied NY case file as a naming/size template:
+| Metric | 0 to 2 | 0 to 3 | 3 to 4 | 0 to 6 | 5 to 6 | 4 to 4 |
+| --- | ---: | ---: | ---: | --- | ---: | ---: |
+| Initial | 7 | 9 | 11 | INF | 7 | 0 |
+| Increase | 10 | 12 | 16 | INF | 7 | 0 |
+| Decrease | 2 | 4 | 11 | INF | 7 | 0 |
+| Mixed | 10 | 11 | 5 | INF | 7 | 0 |
 
-```sh
-build_cpu/stl generate data/generated/NY/metadata.bin data/generated/NY data/ny_cases.txt
-```
-
-The generator is for road benchmarks with at least 4096 roads. It uses
-`std::mt19937(20261103)`, sorted no-replacement road pools, CSR BFS incident-road
-prefixes, and updates of `max(1, old_weight/4)`. The independent 4096 pool uses seed
-20265199. Mixed batches alternate increases and decreases. Query generation uses
-seed 20261115 and original vertex IDs. The historical NY 20 cases are included
-unchanged; the data script selects them for NY instead of claiming to recover
-its original sampling RNG state.
-
-Tools emit CSV. `update-bench` and `query-bench` warm up before measured rounds.
-`check` compares all matrices and labels with the CPU oracle; it is intentionally
-expensive. Timing excludes reference checks. Tools can be wrapped externally:
-
-```sh
-build_gpu/stl --wrapper-command 'my-wrapper --' update-bench INDEX CASES p pull 3
-```
-
-## C++ interface
-
-Link `stl_cpu` for metadata and references, and `stl_gpu` for CUDA. Headers are under
-`include/graft/stl`. Metadata must outlive the GPU object.
-
-```cpp
-#include "graft/stl/index_data.hpp"
-#include "graft/stl/gpu.hpp"
-
-auto data = stl::build(stl::load_graph("graph.txt"));
-stl::save(data, "metadata.bin");
-// Alternatively: auto data = stl::load("metadata.bin");
-
-stl::GpuOptions options;
-options.cache_budget_bytes = 64ULL << 20;
-stl::GpuIndex index(data, stl::Materialization::BoundaryRows, options);
-index.update(batch, stl::UpdateMode::IncrementalPull);
-auto answers = index.query(queries, stl::QueryMethod::GroupedCache);
-auto memory = index.memory_report();
-```
-
-Other update modes are `Full` and `IncrementalPush`; the other query method is
-`Direct`. `Materialization::All` uses the same interface. A zero cache budget
-preserves the source implementation's device-memory/256 default. Set an explicit
-budget for comparisons. The cache arena is allocated on the first grouped query
-and reused, with no reuse of expanded values across calls or update versions.
-
-Calls complete synchronously. Queries must use valid original IDs; concurrent
-updates/queries need caller synchronization. Batches contain assignments to existing
-roads; duplicate assignments use the last value. The query capacity is 1M per call.
-Distances saturate at `stl::INF`; finite answers require representable distances.
-Vertex IDs remain 32-bit, label offsets are 64-bit, and per-row columns stay 32-bit.
-The builder preserves the source's initial pendant-offset check against UINT32_MAX.
-There is no topology update API.
-
-`memory_report()` lists requested application allocations for the index and query
-arenas; it excludes CUDA context/driver/Graph internals and temporary diagnostic
-buffers. Diagnostic methods support chunked downloads and logical-slot checks
-without allocating all labels for P.
+The CPU instructions and candidate source archive were tested on Linux with GCC
+13.3 and zlib 1.3. CUDA compilation was qualified with CUDA 13.2 for architecture
+120. See the verification record in [Reproducing experiments](docs/reproducibility.md).
 
 ## Data preparation
 
-`scripts/data.py` supports NY, BAY, COL, FLA, CAL, E, W, CTR, and USA distance graphs.
-It uses only the declared official DIMACS URL and verifies SHA256 before preparing.
+The graph reader accepts normalized plaintext and DIMACS shortest-path `.gr`
+or `.gr.gz`. Use `vertex_count road_count` followed by zero-based
+`u v weight` rows for plaintext. DIMACS uses one-based arc endpoints.
+GRAFT canonicalizes endpoint pairs, drops self-loops, keeps the cheapest parallel
+arc, and preserves isolated vertices.
 
 ```sh
-python3 scripts/data.py NY --tool build_cpu/stl
-python3 scripts/data.py NY --archive ORIGINAL_ARCHIVE --tool build_cpu/stl
+python3 scripts/data.py NY --tool build_cpu/graft --workload paper
+python3 scripts/data.py NY --archive /path/to/USA-road-d.NY.gr.gz \
+  --tool build_cpu/graft --workload paper
 ```
 
-The historical official endpoints may be unavailable. Failures stop with manual
-placement instructions; the script never substitutes a topology mirror or unit
-weights. `data/dimacs.json` locks the five original archives available in the source
-research record (NY, FLA, CAL, E, W). BAY/COL/CTR/USA require an explicit trusted
-`--sha256` until original archives and verified checksums are supplied:
+The first command depends on availability of the official download. The second
+accepts a verified local archive. For data counts, archive recovery, and file
+formats, see [Data and formats](docs/inputs.md).
+
+## Index construction
+
+`graft prepare INPUT OUTPUT_DIR` writes `metadata.bin` and `tree.structure`.
+The builder peels degree-one vertices and builds a deterministic separator tree
+with balance 0.20 and leaf threshold 16. The GPU constructor builds matrices and
+labels directly in All or P from this metadata. P stores the boundary-row union
+and retains the matrices needed to recover other rows.
+
+## Batch maintenance
 
 ```sh
-python3 scripts/data.py USA --archive ORIGINAL_ARCHIVE --sha256 TRUSTED_SHA256 \
-  --tool build_cpu/stl
+build_gpu/graft update-bench build_cpu/tiny/metadata.bin examples/cases.txt p pull 3
 ```
 
-Generated archives and indexes are ignored. `input_manifest.json` records the
-archive checksum, source, and seeds. The checksum overrides are explicit and logged.
+Cases specify the name, number of updates, and `u v new_weight restore_weight`
+per road. Assignments use original vertex IDs. Full recomputes the index. Push
+notifies consumers of changed label columns. Pull reads change words from the
+regions' boundary rows. Choose `all` or `p` and `full`, `push` or `pull` explicitly.
+The driver runs one warm-up and the requested number of measured synchronous
+updates per case. Restoration occurs outside the timer.
 
-## Optional author adapter and provenance
+## Distance queries
 
-No upstream STL source is redistributed. `src/author.cpp` is an adapter only.
-To compile it, supply an external unmodified checkout matching
-`data/author_sources.json`, and enable `STL_ENABLE_AUTHOR`. The option is off by
-default. This option also requires Boost headers and Threads. A nonstandard header
-location can be passed as `STL_BOOST_INCLUDE`. The adapter requires materialized CPU
-labels and is intended for checks.
+```sh
+build_gpu/graft query-bench build_cpu/tiny/metadata.bin examples/queries.txt \
+  p grouped_cache 3 67108864
+```
 
-The degree-one routine is an independent implementation of the contraction rule
-in the [author STL implementation](https://github.com/mufarhan/stable_tree_labelling),
-including the condition that avoids contracting a component completely. The
-external repository has no LICENSE file in the inspected pinned checkout. This
-repository's license selection is pending; no LICENSE file is included yet.
+Text queries have a count followed by `source target` pairs in original ID space.
+Direct recovers missing entries as it scans the common label prefix. Grouped
+sorts by LCA and reuses expanded tiles within bounded chunks. All uses the
+direct kernel for both selectors. The optional cache budget is in bytes.
+Use 67,108,864 for the paper's 64 MiB tile budget. Zero uses total GPU
+memory divided by 256, rounded down to a multiple of 256 bytes. Each tile
+occupies 128 bytes. Query timing includes transfers and synchronization.
 
-## Reproducing paper experiments
+The CUDA commands in these sections are intended for an admitted device.
+`query-bench` reports the peak bytes requested by GRAFT allocations, including
+query workspaces allocated by the selected method. CUDA context, driver and graph
+internals, and diagnostic buffers are outside that total. It differs from VRAM
+sampled by a device monitor.
 
-Reserved for the paper experiment branch. It will record the release commit,
-inputs, commands, and evidence manifests. Experimental wrappers and results do not
-belong to this release tree.
+## Correctness tests
+
+```sh
+ctest --test-dir build_cpu -L cpu --output-on-failure
+ctest --test-dir build_gpu -R '^(gpu|example_gpu)$' --output-on-failure
+```
+
+The CUDA suite compares All and P, all three maintenance modes, and both query
+methods with CPU reference results. CPU tests compare induced labels and
+all-pairs distances on synthetic graphs. CUDA memcheck and racecheck tests are
+registered when CMake finds `compute-sanitizer`. Run device tests only when the
+GPU is available under your environment's shared-resource rules.
+
+## Reproducing experiments
+
+[Reproducibility](docs/reproducibility.md) maps the draft to public entry points,
+archived experiment drivers, parameters and missing dependencies. The tiny
+example runs hand-written cases. `generate` creates generic benchmark workloads
+and needs at least 4,096 roads. `generate-paper-inputs` creates the paper's
+standalone seeded update and random-query inputs.
+
+## Implementation notes
+
+Link `graft_cpu` for metadata and CPU reference APIs and `graft_gpu` for CUDA.
+See [Implementation](docs/implementation.md) for APIs, invariants, and migration.
+
+- If no CUDA compiler is found, point `CUDACXX` to a supported NVCC when
+  configuring a fresh build. For an unsupported compute capability, select one
+  supported by both the target GPU and the toolkit.
+- For a failed DIMACS download, use `--archive` with the original compressed
+  distance payload. The checksum is checked before preprocessing.
+- For small graphs, use explicit cases and queries as shown above. The paper
+  generator needs at least 16,384 eligible roads and a sufficiently large BFS pool.
+- For memory pressure, try P with direct recovery. For grouped recovery, increase
+  the tile budget if a single query cannot fit or choose direct recovery.
+
+## Citation
+
+Use the manuscript title, *GRAFT: Fast GPU Maintenance of Tree Labels for
+Dynamic Road Networks*, and identify the exact source revision in any
+reproduction record. Bibliographic metadata will follow the manuscript.
+
+## License and acknowledgments
+
+The GRAFT license decision is pending. This candidate uses zlib and optionally
+the NVIDIA CUDA Toolkit. It provides an opt-in adapter for the authors' STL
+implementation, credited separately from GRAFT. See
+[Third-party dependencies and provenance](docs/third-party.md).
