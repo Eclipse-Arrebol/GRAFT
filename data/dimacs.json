@@ -4,62 +4,88 @@
     "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.NY.gr.gz",
     "bytes": 3667907,
     "sha256": "7b2446c7ffe6179efbc42af6812448e8cb782f12968ca2bb1d50d979343056d4",
-    "checksum_status": "locked from original distance-graph archive"
+    "checksum_status": "locked from original distance-graph archive",
+    "vertices": 264346,
+    "raw_arcs": 733846
   },
   "BAY": {
     "filename": "USA-road-d.BAY.gr.gz",
     "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.BAY.gr.gz",
-    "sha256": null,
-    "bytes": null,
-    "checksum_status": "requires explicit verified --sha256; no original archive available"
+    "sha256": "630c4a96869b3ecdd631ceb0f63923fb954ee4c7c26d983863612e2c4442462e",
+    "bytes": 4130672,
+    "checksum_status": "locked from the verified archived official distance payload",
+    "vertices": 321270,
+    "raw_arcs": 800172,
+    "archived_url": "https://web.archive.org/web/20130516220817id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.BAY.gr.gz",
+    "archive_payload_sha1_base32": "TV5IY4UKQILZCHO3C2XATD3I5OMMQ7UQ"
   },
   "COL": {
     "filename": "USA-road-d.COL.gr.gz",
     "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.COL.gr.gz",
-    "sha256": null,
-    "bytes": null,
-    "checksum_status": "requires explicit verified --sha256; no original archive available"
+    "sha256": "638bb7412a943b95d0a39211fa741c9c54a8a55a3992281175f950b08a983543",
+    "bytes": 5753354,
+    "checksum_status": "locked from the verified archived official distance payload",
+    "vertices": 435666,
+    "raw_arcs": 1057066,
+    "archived_url": "https://web.archive.org/web/20130516231237id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.COL.gr.gz",
+    "archive_payload_sha1_base32": "KMBCMJZVO3VCLQKB6QXX4ZWUQX4QZYQX"
   },
   "FLA": {
     "filename": "USA-road-d.FLA.gr.gz",
     "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.FLA.gr.gz",
     "bytes": 14448759,
     "sha256": "a42e4e71e3d46eaf9a1d33270aa69d52207b75521525774bde1ac4c8fe804d47",
-    "checksum_status": "locked from original distance-graph archive"
+    "checksum_status": "locked from original distance-graph archive",
+    "vertices": 1070376,
+    "raw_arcs": 2712798
   },
   "CAL": {
     "filename": "USA-road-d.CAL.gr.gz",
     "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.CAL.gr.gz",
     "bytes": 26974023,
     "sha256": "bb79eba9185ae399f2d885c4d71ca7e42d39787d9eee66b9bf579e5d747f0d76",
-    "checksum_status": "locked from original distance-graph archive"
+    "checksum_status": "locked from original distance-graph archive",
+    "vertices": 1890815,
+    "raw_arcs": 4657742
   },
   "E": {
     "filename": "USA-road-d.E.gr.gz",
     "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.E.gr.gz",
     "bytes": 51710551,
     "sha256": "d2e59a82ec5892491d4bfe1e30b0fd3344ae5864e783eb225a843bc5368fe17d",
-    "checksum_status": "locked from original distance-graph archive"
+    "checksum_status": "locked from original distance-graph archive",
+    "vertices": 3598623,
+    "raw_arcs": 8778114
   },
   "W": {
     "filename": "USA-road-d.W.gr.gz",
     "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.W.gr.gz",
     "bytes": 90580736,
     "sha256": "aeb7d846467dac4945b760c9d6a30fff46a743fb71c9d1256dfb97da471fb42d",
-    "checksum_status": "locked from original distance-graph archive"
+    "checksum_status": "locked from original distance-graph archive",
+    "vertices": 6262104,
+    "raw_arcs": 15248146
   },
   "CTR": {
     "filename": "USA-road-d.CTR.gr.gz",
     "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.CTR.gr.gz",
-    "sha256": null,
-    "bytes": null,
-    "checksum_status": "requires explicit verified --sha256; no original archive available"
+    "sha256": "d6258a198e3fad10492c4cae72150bf26387ae123734348d19586c77d97e6e41",
+    "bytes": 204599279,
+    "checksum_status": "locked from the verified archived official distance payload",
+    "vertices": 14081816,
+    "raw_arcs": 34292496,
+    "archived_url": "https://web.archive.org/web/20130516232030id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.CTR.gr.gz",
+    "archive_payload_sha1_base32": "R7VCOYISUZNT4VVAKGDRLMLTDQGEQ36X"
   },
   "USA": {
     "filename": "USA-road-d.USA.gr.gz",
     "url": "https://www.diag.uniroma1.it/~challenge9/data/USA-road-d/USA-road-d.USA.gr.gz",
-    "sha256": null,
-    "bytes": null,
-    "checksum_status": "requires explicit verified --sha256; no original archive available"
+    "sha256": "2b220d87d32171032d6afe6120c5ee05a5f7f82e36fc192b5108c281cb10a694",
+    "bytes": 351265214,
+    "checksum_status": "locked from the verified archived official distance payload",
+    "vertices": 23947347,
+    "raw_arcs": 58333344,
+    "archived_url": "https://web.archive.org/web/20130516212729id_/http://www.dis.uniroma1.it/challenge9/data/USA-road-d/USA-road-d.USA.gr.gz",
+    "archive_payload_sha1_base32": "3VC3EIGRPXR5YGJUYUWJN5HUI52X3DAM"
   }
 }
