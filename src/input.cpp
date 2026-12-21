@@ -1,6 +1,6 @@
-#include "graft/stl/input.hpp"
+#include "graft/input.hpp"
 #include <set>
-namespace stl {
+namespace graft {
 std::vector<InputCase> load_cases(const std::filesystem::path &file) {
     std::ifstream in(file);
     U count;
@@ -97,4 +97,4 @@ void generate_inputs(const IndexData &data, const std::filesystem::path &output,
     std::ofstream qfile(output / "queries.bin", std::ios::binary);
     write_vec(qfile, queries);
 }
-} // namespace stl
+} // namespace graft

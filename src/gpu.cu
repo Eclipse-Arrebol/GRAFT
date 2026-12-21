@@ -1,6 +1,6 @@
-#include "graft/stl/gpu.hpp"
-#include "graft/stl/detail/query.cuh"
-namespace stl {
+#include "graft/gpu.hpp"
+#include "graft/detail/query.cuh"
+namespace graft {
 using gpu_detail::ck;
 struct GpuIndex::Impl {
     const IndexData &data;
@@ -25,7 +25,7 @@ void GpuIndex::update(const std::vector<RoadUpdate> &batch, UpdateMode mode) {
     auto &engine = impl_->engine;
     U policy = mode == UpdateMode::IncrementalPush ? 0 : 4;
     // A CUDA Graph captures the view by value. Never reuse a graph captured for
-    // a different notification policy; this is the phase-2 driver's behavior.
+    // a different notification policy.
     if (mode != UpdateMode::Full && engine.view.policy != policy) {
         for (auto &[key, graph] : engine.graphs)
             cudaGraphExecDestroy(graph);
@@ -70,7 +70,7 @@ void GpuIndex::copy_stored_labels(Offset begin, std::span<Weight> output) const 
                   cudaMemcpyDeviceToHost),
        "label download");
 }
-// Input: valid core (vertex,column) locations. Output: exact logical STL values.
+// Gather logical labels at validated core vertex and column locations.
 // Each lane writes a unique slot; P expands only the requested value from M+B.
 __global__ void gather_requested(gpu_detail::DeviceView view, const LabelLocation *locations,
                                  Weight *output, Offset count) {
@@ -112,4 +112,4 @@ std::vector<Weight> GpuIndex::gather_labels(std::span<const LabelLocation> locat
     cudaFree(input);
     return result;
 }
-} // namespace stl
+} // namespace graft

@@ -1,10 +1,10 @@
 #include "fixture.hpp"
-#include "graft/stl/reference.hpp"
-#include "graft/stl/gpu.hpp"
+#include "graft/reference.hpp"
+#include "graft/gpu.hpp"
 #include <iostream>
 int main(int argc, char **argv) {
     try {
-        using namespace stl;
+        using namespace graft;
         auto data = fixture::wide();
         auto queries = fixture::all_pairs(data);
         if (argc > 1) {
@@ -32,7 +32,9 @@ int main(int argc, char **argv) {
             };
             check();
             for (auto mode :
-                 {UpdateMode::Full, UpdateMode::IncrementalPush, UpdateMode::IncrementalPull})
+                 {UpdateMode::Full, UpdateMode::IncrementalPush, UpdateMode::IncrementalPull}) {
+                gpu.update({}, mode);
+                check();
                 for (unsigned variant = 0; variant < 3; ++variant) {
                     auto batch = fixture::updates(data, variant),
                          back = fixture::restore(data, batch);
@@ -44,9 +46,11 @@ int main(int argc, char **argv) {
                     check();
                     need(reference.values() == initial, "restoration");
                 }
+            }
         }
         // Empty B storage and large forest root distances are separate edge cases.
-        for (auto graph : {Graph::make(3, {{0, 1, 3}, {0, 2, 5}, {1, 2, 2}}),
+        for (auto graph : {fixture::bounded_distances(),
+                           Graph::make(3, {{0, 1, 3}, {0, 2, 5}, {1, 2, 2}}),
                            Graph::make(7, {{0, 1, 3},
                                            {0, 2, 5},
                                            {0, 3, 800000000},

@@ -3,3 +3,6 @@
 /data/generated/
 __pycache__/
 *.pyc
+/dist/
+/.cache/
+/CMakeUserPresets.json

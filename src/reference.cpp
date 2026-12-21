@@ -1,6 +1,6 @@
-#include "graft/stl/reference.hpp"
-#include "graft/stl/detail/metadata_io.hpp"
-namespace stl {
+#include "graft/reference.hpp"
+#include "graft/detail/metadata_io.hpp"
+namespace graft {
 bool ReferenceIndex::close_schur(U id, detail::RunWork &work) {
     auto &n = nodes[id];
     auto &w = work.layers[index.cut_depth[id]];
@@ -160,4 +160,4 @@ std::vector<Weight> ReferenceIndex::matrices() const {
         result.insert(result.end(), node.matrix.begin(), node.matrix.end());
     return result;
 }
-} // namespace stl
+} // namespace graft

@@ -1,10 +1,13 @@
-#include "graft/stl/index_data.hpp"
-#include "graft/stl/detail/metadata_io.hpp"
+#include "graft/index_data.hpp"
+#include "graft/detail/metadata_io.hpp"
 #include <zlib.h>
+#include <memory>
 #include <sstream>
-namespace stl {
+namespace graft {
 Graph load_graph(const std::filesystem::path &input) {
-    gzFile file = gzopen(input.string().c_str(), "rb");
+    std::unique_ptr<gzFile_s, decltype(&gzclose)> handle(
+        gzopen(input.string().c_str(), "rb"), gzclose);
+    gzFile file = handle.get();
     need(file, "cannot open input graph");
     gzbuffer(file, 1 << 20);
     char line[4096];
@@ -53,7 +56,7 @@ Graph load_graph(const std::filesystem::path &input) {
     int error;
     gzerror(file, &error);
     need(error == Z_OK || error == Z_STREAM_END, "gzip integrity");
-    need(gzclose(file) == Z_OK && header && records == declared, "graph record count");
+    need(gzclose(handle.release()) == Z_OK && header && records == declared, "graph record count");
     std::sort(roads.begin(), roads.end(),
               [](auto a, auto b) { return std::tie(a.u, a.v, a.w) < std::tie(b.u, b.v, b.w); });
     O count = 0;
@@ -89,4 +92,4 @@ void save_tree(const IndexData &index, const std::filesystem::path &output) {
                  index.core.cut_path};
     index_detail::save_tree(output, tree);
 }
-} // namespace stl
+} // namespace graft

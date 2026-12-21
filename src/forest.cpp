@@ -1,7 +1,7 @@
-#include "graft/stl/pruned.hpp"
+#include "graft/pruned.hpp"
 #include <numeric>
 
-namespace stl {
+namespace graft {
 namespace {
 constexpr O PRUNED_MAGIC = 0x53544c5052553031ULL, LEGACY_MAGIC = 0x53544c4750553031ULL;
 struct Fenwick {
@@ -151,7 +151,7 @@ PrunedIndex PrunedIndex::read(const std::string &file) {
         x.road_target.resize(x.graph.roads.size());
         std::iota(x.road_target.begin(), x.road_target.end(), 0);
     } else {
-        need(magic == PRUNED_MAGIC, "pruned STL cache identity");
+        need(magic == PRUNED_MAGIC, "unrecognized peeled-index cache format");
         U n = 0, c = 0;
         in.read((char *)&n, 4);
         std::vector<Road> roads;
@@ -247,4 +247,4 @@ void PrunedCpuIndex::reset() {
     if (p.core)
         p.core->reset();
 }
-} // namespace stl
+} // namespace graft

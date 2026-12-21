@@ -1,0 +1,9 @@
+3
+increase 1
+1 2 8 3
+decrease 1
+0 2 2 10
+mixed 3
+0 1 12 4
+1 4 1 6
+2 3 1 2

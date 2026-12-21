@@ -1,9 +1,13 @@
 #pragma once
+#include "graft/index_data.hpp"
+#include "graft/detail/metadata_io.hpp"
 #include "graft/stl/index_data.hpp"
-#include "graft/stl/detail/metadata_io.hpp"
+#include <type_traits>
+
+static_assert(std::is_same_v<graft::IndexData, stl::IndexData>);
 namespace fixture {
-inline stl::IndexData wide() {
-    using namespace stl;
+inline graft::IndexData wide() {
+    using namespace graft;
     CutTree tree;
     tree.owner.resize(117);
     tree.parent = {0, 0, 1, 1, 0, 4};
@@ -42,27 +46,34 @@ inline stl::IndexData wide() {
         roads.push_back({ends.first, ends.second, w});
     return index_detail::assemble(Graph::make(129, std::move(roads)), tree);
 }
-inline std::vector<stl::Query> all_pairs(const stl::IndexData &data) {
-    std::vector<stl::Query> queries;
-    for (stl::U a = 0; a < data.graph.n; ++a)
-        for (stl::U b = 0; b < data.graph.n; ++b)
+inline graft::Graph bounded_distances() {
+    using namespace graft;
+    // The b-d-c suffix saturates although the unrestricted b-a-c distance is two.
+    // Vertex 4 is isolated.
+    return Graph::make(5, {{0, 1, 1}, {0, 2, 1}, {0, 3, 1},
+                           {1, 3, 600000000}, {2, 3, 600000000}});
+}
+inline std::vector<graft::Query> all_pairs(const graft::IndexData &data) {
+    std::vector<graft::Query> queries;
+    for (graft::U a = 0; a < data.graph.n; ++a)
+        for (graft::U b = 0; b < data.graph.n; ++b)
             queries.push_back({a, b});
     return queries;
 }
-inline std::vector<stl::Weight> dijkstra_answers(const stl::Graph &graph) {
-    std::vector<stl::Weight> answers;
-    for (stl::U source = 0; source < graph.n; ++source) {
-        auto distance = stl::dijkstra(graph, source);
+inline std::vector<graft::Weight> dijkstra_answers(const graft::Graph &graph) {
+    std::vector<graft::Weight> answers;
+    for (graft::U source = 0; source < graph.n; ++source) {
+        auto distance = graft::dijkstra(graph, source);
         answers.insert(answers.end(), distance.begin(), distance.end());
     }
     return answers;
 }
-inline std::vector<stl::RoadUpdate> updates(const stl::IndexData &data, unsigned variant) {
-    std::vector<stl::RoadUpdate> batch;
-    for (stl::U id = 0; id < data.graph.roads.size(); ++id)
+inline std::vector<graft::RoadUpdate> updates(const graft::IndexData &data, unsigned variant) {
+    std::vector<graft::RoadUpdate> batch;
+    for (graft::U id = 0; id < data.graph.roads.size(); ++id)
         if (id < 64 || data.road_target[id] >= data.core.graph.roads.size()) {
             auto road = data.graph.roads[id];
-            stl::U delta = std::max(1U, road.w / 4);
+            graft::U delta = std::max(1U, road.w / 4);
             bool increase = variant == 0 || (variant == 2 && id % 2 == 0);
             batch.push_back(
                 {road.u, road.v, increase ? road.w + delta : std::max(1U, road.w - delta)});
@@ -72,10 +83,10 @@ inline std::vector<stl::RoadUpdate> updates(const stl::IndexData &data, unsigned
     batch.push_back({road.u, road.v, road.w + 2});
     return batch;
 }
-inline std::vector<stl::RoadUpdate> restore(const stl::IndexData &data,
-                                            const std::vector<stl::RoadUpdate> &batch) {
-    stl::RoadLookup lookup(data.graph);
-    std::vector<stl::RoadUpdate> result;
+inline std::vector<graft::RoadUpdate> restore(const graft::IndexData &data,
+                                            const std::vector<graft::RoadUpdate> &batch) {
+    graft::RoadLookup lookup(data.graph);
+    std::vector<graft::RoadUpdate> result;
     for (auto change : lookup.normalize(data.graph, batch)) {
         auto road = data.graph.roads[change.road];
         result.push_back({road.u, road.v, road.w});

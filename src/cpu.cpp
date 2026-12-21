@@ -1,9 +1,9 @@
-#include "graft/stl/cpu.hpp"
+#include "graft/cpu.hpp"
 #ifdef GRAFT_STL_WITH_AUTHOR
-#include "graft/stl/author.hpp"
+#include "graft/author.hpp"
 #endif
 
-namespace stl {
+namespace graft {
 CpuAlgorithm default_cpu_algorithm() {
 #ifdef GRAFT_STL_WITH_AUTHOR
     return CpuAlgorithm::AuthorParetoSearch;
@@ -40,7 +40,7 @@ struct CpuIndex::Impl {
             author = std::make_unique<Author>(i);
 #else
             throw std::invalid_argument(
-                "Configure GRAFT_STL_AUTHOR_DIR to use author STL maintenance");
+                "Set STL_ENABLE_AUTHOR=ON and STL_AUTHOR_DIR to use author STL maintenance");
 #endif
         }
     }
@@ -102,4 +102,4 @@ void CpuIndex::reset() {
         p.author->reset();
 #endif
 }
-} // namespace stl
+} // namespace graft

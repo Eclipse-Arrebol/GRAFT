@@ -1,7 +1,7 @@
-#include "graft/stl/author.hpp"
+#include "graft/author.hpp"
 #include "road_network.h"
 #include <mutex>
-namespace stl {
+namespace graft {
 namespace {
 std::mutex author_mutex;
 bool author_active = false;
@@ -108,4 +108,4 @@ U Author::query(U s, U t) const {
         best = std::min(best, plus(x.rows[s][j], x.rows[t][j]));
     return best;
 }
-} // namespace stl
+} // namespace graft
