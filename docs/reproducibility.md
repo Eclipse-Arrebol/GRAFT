@@ -100,8 +100,13 @@ mixed batches matched full Dijkstra on every vertex pair. Old and new builds
 loaded each other's serialized files. A previous qualification used the pinned
 NY archive for the paper input generator.
 
-The CUDA build completed with NVCC 13.2 for compute capability 12.0. The
-compiled device instructions matched the preceding candidate. The shared GPU
-was in use during this verification. Device runs for All and P, both query
-methods, and the sanitizer tests remain pending. These checks did not include
-a performance experiment.
+The CUDA build at `eff50e9` passed all seven CTest checks on an NVIDIA RTX
+PRO 5000 Blackwell with NVCC 13.2 and compute capability 12.0. The GPU tests
+covered All and P, Full, Push and Pull updates, Direct and Grouped queries,
+and Compute Sanitizer memcheck and racecheck.
+
+A short regression check compared `4eacfb0` and `eff50e9` on the same shared
+GPU. Both builds matched the archived NY answers for the first 100,000 random
+queries and all 64 probes after each tested update and restoration. The check
+used uniform batches from seed 104729. Other processes shared the device,
+so the timings are excluded from the paper results.
