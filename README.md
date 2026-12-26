@@ -23,7 +23,6 @@ implementation for correctness checks.
 | [include/graft/](include/graft/) | Public C++ headers and private implementation headers in `detail/` |
 | [src/core/](src/core/) and [src/io/](src/io/) | Separator metadata, peeled forests, graph IO, and workload parsing |
 | [src/cpu/](src/cpu/) and [src/gpu/](src/gpu/) | CPU reference and CUDA index implementations |
-| [adapters/stl/](adapters/stl/) | Optional adapter for the external Stable Tree Labelling implementation |
 | [compat/](compat/) | Optional source and build compatibility for historical experiment drivers |
 | [tools/](tools/) | CLI and paper workload generator |
 | [tests/](tests/) | CPU, CLI, and optional CUDA correctness tests |
@@ -70,9 +69,9 @@ build_cpu/graft_demo examples/roads.txt examples/cases.txt examples/queries.txt
 ```
 
 The demo applies each case to the original metric, verifies the expected distances,
-and restores the original road weights. It uses the CPU reference and needs no
-downloaded data. The CUDA example runs the same cases using P/Pull, and checks
-both query methods.
+and restores the original road weights. It compares GRAFT's CPU implementations
+of Label Search and Pareto Search using the bundled graph. The CUDA example
+runs the same cases using P/Pull and checks both query methods.
 
 ```sh
 build_gpu/graft_demo_gpu examples/roads.txt examples/cases.txt examples/queries.txt
@@ -172,7 +171,23 @@ standalone seeded update and random-query inputs.
 
 ## C++ API
 
-Link `graft_cpu` for graph input, topology metadata, and reference checks.
+Link `graft_cpu` for graph input, topology metadata, CPU maintenance, and
+reference checks. The following example uses the bundled graph.
+
+```cpp
+#include <graft/index_data.hpp>
+
+int main() {
+    auto data = graft::build(graft::load_graph("examples/roads.txt"));
+    graft::PrunedCpuIndex index(data, graft::CpuAlgorithm::ParetoSearch);
+    index.update({{1, 2, 8}});
+    return index.query(0, 2) == 10 ? 0 : 1;
+}
+```
+
+Omit the algorithm argument to use Label Search. Both CPU searches store all
+core labels. Keep `data` alive for the lifetime of the index.
+
 Link `graft_gpu` for CUDA updates and queries. The public headers include
 `graft/graph.hpp`, `graft/separator_tree.hpp`, `graft/index_data.hpp`,
 `graft/maintenance.hpp`, `graft/query.hpp`, and `graft/gpu.hpp`. See
@@ -200,6 +215,6 @@ reproduction record. Bibliographic metadata will follow the manuscript.
 ## License and acknowledgments
 
 The GRAFT license decision is pending. This candidate uses zlib and optionally
-the NVIDIA CUDA Toolkit. It provides an opt-in adapter for the authors' STL
-implementation, credited separately from GRAFT. See
+the NVIDIA CUDA Toolkit. GRAFT implements both CPU search methods locally.
+For the original Stable Tree Labelling paper and historical baseline, see
 [Third-party dependencies and provenance](docs/third-party.md).

@@ -221,12 +221,20 @@ struct LabelSearch {
     std::vector<std::pair<U, U>> affected;
     Work work;
     explicit LabelSearch(const Index &i)
-        : index(i), graph(i.graph), d(i.distance), mark(i.word_offsets.back(), 0) {
-        affected.reserve(i.distance.size());
+        : index(i), graph(i.graph), mark(i.word_offsets.back(), 0) {
+        initialize_labels();
+    }
+    void initialize_labels() {
+        if (index.distance.empty())
+            d = index.rebuild(graph);
+        else {
+            need(index.distance.size() == index.offsets.back(), "incomplete CPU labels");
+            d = index.distance;
+        }
     }
     void reset() {
         graph = index.graph;
-        d = index.distance;
+        initialize_labels();
         std::fill(mark.begin(), mark.end(), 0);
         affected.clear();
         work = {};
@@ -244,11 +252,62 @@ struct LabelSearch {
             ++work.invalid;
         return true;
     }
+    using Item = std::tuple<U, U, U>;
+    using Queue = std::priority_queue<Item, std::vector<Item>, std::greater<Item>>;
+    template <bool COUNT> void propagate(Queue &q, bool repair) {
+        while (!q.empty()) {
+            auto [dv, v, j] = q.top();
+            q.pop();
+            if constexpr (COUNT)
+                ++work.pops;
+            if (dv != d[index.offsets[v] + j])
+                continue;
+            for (O e = graph.offsets[v]; e < graph.offsets[v + 1]; ++e) {
+                if constexpr (COUNT)
+                    ++work.edges;
+                U u = graph.to[e];
+                if (index.length[u] <= j || (repair && !has(u, j)))
+                    continue;
+                U value = plus(dv, graph.weight[e]);
+                if (value < d[index.offsets[u] + j]) {
+                    d[index.offsets[u] + j] = value;
+                    if constexpr (COUNT)
+                        ++work.relax;
+                    q.push({value, u, j});
+                }
+            }
+        }
+    }
+    // Both searches identify invalid labels against the old metric. Repair
+    // the union once, using unaffected neighbors as the initial frontier.
+    template <bool COUNT> void repair_increases(const std::vector<Change> &batch) {
+        Queue q;
+        for (auto c : batch)
+            if (c.new_w > c.old_w)
+                graph.set(c);
+        for (auto [v, j] : affected)
+            d[index.offsets[v] + j] = INF;
+        for (auto [v, j] : affected) {
+            U best = INF;
+            for (O e = graph.offsets[v]; e < graph.offsets[v + 1]; ++e) {
+                if constexpr (COUNT)
+                    ++work.edges;
+                U u = graph.to[e];
+                if (index.length[u] > j && !has(u, j))
+                    best = std::min(best, plus(d[index.offsets[u] + j], graph.weight[e]));
+            }
+            if (best < INF) {
+                d[index.offsets[v] + j] = best;
+                q.push({best, v, j});
+            }
+        }
+        propagate<COUNT>(q, true);
+        for (auto [v, j] : affected)
+            mark[index.word_offsets[v] + j / 32] = 0;
+    }
     template <bool COUNT = false> void update(const std::vector<Change> &batch) {
         work = {};
         affected.clear();
-        using Item = std::tuple<U, U, U>;
-        std::priority_queue<Item, std::vector<Item>, std::greater<Item>> q;
         for (auto c : batch)
             if (c.new_w > c.old_w) {
                 auto r = graph.roads[c.road];
@@ -273,52 +332,8 @@ struct LabelSearch {
                     add<COUNT>(u, j);
             }
         }
-        for (auto c : batch)
-            if (c.new_w > c.old_w)
-                graph.set(c);
-        for (auto [v, j] : affected)
-            d[index.offsets[v] + j] = INF;
-        for (auto [v, j] : affected) {
-            U best = INF;
-            for (O e = graph.offsets[v]; e < graph.offsets[v + 1]; ++e) {
-                if constexpr (COUNT)
-                    ++work.edges;
-                U u = graph.to[e];
-                if (index.length[u] > j && !has(u, j))
-                    best = std::min(best, plus(d[index.offsets[u] + j], graph.weight[e]));
-            }
-            if (best < INF) {
-                d[index.offsets[v] + j] = best;
-                q.push({best, v, j});
-            }
-        }
-        auto search = [&](bool repair) {
-            while (!q.empty()) {
-                auto [dv, v, j] = q.top();
-                q.pop();
-                if constexpr (COUNT)
-                    ++work.pops;
-                if (dv != d[index.offsets[v] + j])
-                    continue;
-                for (O e = graph.offsets[v]; e < graph.offsets[v + 1]; ++e) {
-                    if constexpr (COUNT)
-                        ++work.edges;
-                    U u = graph.to[e];
-                    if (index.length[u] <= j || (repair && !has(u, j)))
-                        continue;
-                    U value = plus(dv, graph.weight[e]);
-                    if (value < d[index.offsets[u] + j]) {
-                        d[index.offsets[u] + j] = value;
-                        if constexpr (COUNT)
-                            ++work.relax;
-                        q.push({value, u, j});
-                    }
-                }
-            }
-        };
-        search(true);
-        for (auto [v, j] : affected)
-            mark[index.word_offsets[v] + j / 32] = 0;
+        repair_increases<COUNT>(batch);
+        Queue q;
         for (auto c : batch)
             if (c.new_w < c.old_w) {
                 need(graph.roads[c.road].w == c.old_w, "CPU decrease old weight");
@@ -339,7 +354,7 @@ struct LabelSearch {
                         }
                     }
             }
-        search(false);
+        propagate<COUNT>(q, false);
     }
 };
 inline std::vector<Change> canonical(const Graph &g, const std::vector<std::pair<U, U>> &raw) {

@@ -7,11 +7,36 @@ the separator tree, and `graft/index_data.hpp` for topology metadata. Use
 `graft/maintenance.hpp` for update batches, `graft/query.hpp` for query pairs,
 and `graft/input.hpp` for workload parsers. Link `graft_cpu`.
 `graft/reference.hpp` exposes a dense CPU oracle that rebuilds after updates.
-`graft/cpu.hpp` offers the reference label-search implementation and access
-to the optional external STL adapter. The parallel GRAFT-CPU described in the
-paper lives in the experiment sources.
+Use `graft::CpuIndex` for a core index and `graft::PrunedCpuIndex` for
+original vertex IDs and peeled forests. The parallel GRAFT-CPU described in
+the paper lives in the experiment sources.
 
 Include `graft/gpu.hpp` and link `graft_gpu` to maintain labels on CUDA. See [the compiled example](../examples/demo.cpp) for construction, updates, and both query methods. Metadata must outlive the index. CUDA calls complete synchronously. The caller serializes access to a shared index, keeps CUDA device 0 active in the process-visible device list, and supplies valid original vertex IDs. Chunked diagnostics access logical core label values in P without allocating every row.
+
+## CPU search implementations
+
+Both searches use materialized core labels. They load existing values from
+the index or compute induced distances when given topology-only metadata.
+Each instance owns its mutable metric and search state. An update validates
+the full batch and keeps the last assignment for each road. Reset restores
+the original weights and labels.
+
+- `CpuAlgorithm::ReferenceLabelSearch` (default, `cpu-reference-ls`) tracks
+  individual vertex and ancestor-column pairs. It finds labels affected by
+  increases along old shortest paths and propagates decreases from improved
+  endpoints.
+- `CpuAlgorithm::ParetoSearch` (`cpu-reference-ps`) searches from both ends
+  of each changed road. Each path carries the ancestor prefix shared by every
+  vertex along it. A shorter path settles the columns it covers. A longer
+  path can still contribute to a deeper column when it has a wider prefix.
+  The search marks ties for increases and propagates strict improvements
+  for decreases.
+
+Both methods repair the union of invalidated labels after all increases.
+The repair starts at unaffected neighbors and propagates through invalidated
+entries. Pareto Search then applies decreases one road at a time so that
+each traversal can use improvements from earlier roads in the batch.
+See [algorithm provenance](third-party.md) for the original methods.
 
 ## Separator tree and bottom-up maintenance
 

@@ -2,11 +2,18 @@
 #include "graft/maintenance.hpp"
 #include <memory>
 namespace graft {
-enum class CpuAlgorithm { ReferenceLabelSearch, AuthorLabelSearch, AuthorParetoSearch };
+enum class CpuAlgorithm {
+    ReferenceLabelSearch = 0,
+    ParetoSearch = 3,
+    // Reserved for historical drivers. These selectors require the original research build.
+    AuthorLabelSearch = 1,
+    AuthorParetoSearch = 2,
+};
 CpuAlgorithm default_cpu_algorithm();
 const char *algorithm_name(CpuAlgorithm algorithm);
 
-// The immutable hierarchy/index must outlive this mutable metric instance.
+// The immutable index must outlive this instance. Topology-only inputs
+// materialize their induced labels on construction and reset.
 class CpuIndex {
     struct Impl;
     std::unique_ptr<Impl> impl_;

@@ -16,8 +16,7 @@ For a CPU-only client, omit the two CUDA settings. CMake provides the original
 `stl_cpu` and, for CUDA, `stl_gpu` library aliases and adds the compatibility
 include directory to their usage requirements. A full build or
 `cmake --build build_compat --target stl` produces the original executable and
-archive filenames alongside the canonical outputs. When the external author
-adapter is also enabled, the build provides `libstl_author_external.a`.
+archive filenames alongside the canonical outputs.
 
 For drivers compiled outside CMake, add `-Iinclude -Icompat/include` relative
 to this repository and point the linker at the chosen build's archives. For
@@ -32,8 +31,12 @@ directories. Use those original directories for an exact replay of the old
 binaries and harness.
 
 In a fresh compatibility build, the historical `STL_ENABLE_CUDA`,
-`STL_BUILD_TESTS`, `STL_CUDA_ARCHITECTURES`, `STL_ENABLE_AUTHOR`,
-`STL_AUTHOR_DIR`, and `STL_BOOST_INCLUDE` settings initialize the corresponding
-GRAFT settings. An explicitly set GRAFT option takes precedence. Keep the
-[author adapter](../docs/third-party.md) in a separate build when reproducing
-author results.
+`STL_BUILD_TESTS`, and `STL_CUDA_ARCHITECTURES` settings initialize the
+corresponding GRAFT settings. Explicit GRAFT settings take precedence.
+
+The original `AuthorLabelSearch` and `AuthorParetoSearch` enum values are
+reserved so drivers such as `night_driver.cpp` can still build for other
+workloads. Selecting either value throws an exception. Historical author
+measurements require the archived build and its original dependencies.
+For new runs, use `ReferenceLabelSearch` or `ParetoSearch` and report the
+method name returned by `graft::algorithm_name`.

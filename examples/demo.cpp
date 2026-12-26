@@ -2,7 +2,7 @@
 #ifdef GRAFT_DEMO_CUDA
 #include "graft/gpu.hpp"
 #else
-#include "graft/reference.hpp"
+#include "graft/cpu.hpp"
 #endif
 
 #include <array>
@@ -35,9 +35,17 @@ int main(int argc, char **argv) {
             return answers;
         };
 #else
-        ReferenceIndex index(data);
-        auto update = [&](const auto &batch) { index.update(batch); };
-        auto query = [&] { return index.query(queries); };
+        PrunedCpuIndex labels(data);
+        PrunedCpuIndex pareto(data, CpuAlgorithm::ParetoSearch);
+        auto update = [&](const auto &batch) {
+            labels.update(batch);
+            pareto.update(batch);
+        };
+        auto query = [&] {
+            auto answers = labels.query_batch(queries);
+            need(answers == pareto.query_batch(queries), "CPU search answers differ");
+            return answers;
+        };
 #endif
 
         auto report = [&](const std::string &state, const std::vector<Weight> &want) {
