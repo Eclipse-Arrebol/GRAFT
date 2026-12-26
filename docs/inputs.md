@@ -31,3 +31,8 @@ A case file starts with the number of cases. Each case has a name and update cou
 Text queries start with a count followed by zero-based `source target` pairs. Generated `queries.bin` and `probes.bin` use a native unsigned 64-bit count followed by pairs of unsigned 32-bit IDs. The qualified Linux platform is little-endian.
 
 `metadata.bin` stores the original graph, core separator metadata, and peeled forest. Its magic is `LGPUMD01`. `tree.structure` uses `STRCNT01`. Use serialized files as trusted local inputs and text files for portable interchange.
+
+The C++ index cache readers also support the original materialized core and
+peeled index formats. Their 64-bit magic values remain `0x53544c4750553031`
+and `0x53544c5052553031` respectively. These caches use native binary layout on
+the supported little-endian Linux platform.

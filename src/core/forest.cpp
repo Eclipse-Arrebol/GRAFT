@@ -1,4 +1,4 @@
-#include "graft/pruned.hpp"
+#include "graft/peeled_index.hpp"
 #include <numeric>
 
 namespace graft {

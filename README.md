@@ -20,8 +20,11 @@ implementation for correctness checks.
 
 | Path | Contents |
 | --- | --- |
-| [include/graft/](include/graft/) | Public C++ headers and legacy forwarding headers. Implementation headers live in [detail/](include/graft/detail/). |
-| [src/](src/) | Graph IO, peeled forests, metadata, CPU reference, and CUDA integration |
+| [include/graft/](include/graft/) | Public C++ headers and private implementation headers in `detail/` |
+| [src/core/](src/core/) and [src/io/](src/io/) | Separator metadata, peeled forests, graph IO, and workload parsing |
+| [src/cpu/](src/cpu/) and [src/gpu/](src/gpu/) | CPU reference and CUDA index implementations |
+| [adapters/stl/](adapters/stl/) | Optional adapter for the external Stable Tree Labelling implementation |
+| [compat/](compat/) | Optional source and build compatibility for historical experiment drivers |
 | [tools/](tools/) | CLI and paper workload generator |
 | [tests/](tests/) | CPU, CLI, and optional CUDA correctness tests |
 | [examples/](examples/) | A seven-vertex graph, updates, queries, and runnable examples |
@@ -140,7 +143,7 @@ Use 67,108,864 for the paper's 64 MiB tile budget. Zero uses total GPU
 memory divided by 256, rounded down to a multiple of 256 bytes. Each tile
 occupies 128 bytes. Query timing includes transfers and synchronization.
 
-The CUDA commands in these sections are intended for an admitted device.
+Run the CUDA commands when the device is available.
 `query-bench` reports the peak bytes requested by GRAFT allocations, including
 query workspaces allocated by the selected method. CUDA context, driver and graph
 internals, and diagnostic buffers are outside that total. It differs from VRAM
@@ -167,10 +170,16 @@ example runs hand-written cases. `generate` creates generic benchmark workloads
 and needs at least 4,096 roads. `generate-paper-inputs` creates the paper's
 standalone seeded update and random-query inputs.
 
-## Implementation notes
+## C++ API
 
-Link `graft_cpu` for metadata and CPU reference APIs and `graft_gpu` for CUDA.
-See [Implementation](docs/implementation.md) for APIs, invariants, and migration.
+Link `graft_cpu` for graph input, topology metadata, and reference checks.
+Link `graft_gpu` for CUDA updates and queries. The public headers include
+`graft/graph.hpp`, `graft/separator_tree.hpp`, `graft/index_data.hpp`,
+`graft/maintenance.hpp`, `graft/query.hpp`, and `graft/gpu.hpp`. See
+[Implementation](docs/implementation.md) for details and
+[historical build interfaces](compat/README.md) for older drivers.
+
+## Troubleshooting
 
 - If no CUDA compiler is found, point `CUDACXX` to a supported NVCC when
   configuring a fresh build. For an unsupported compute capability, select one

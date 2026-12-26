@@ -1,3 +1,3 @@
 #pragma once
-#include "graft/detail/tree_options.hpp"
+#include "graft/detail/gpu_maintenance.cuh"
 #include "graft/stl/namespace.hpp"

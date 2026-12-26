@@ -1,8 +1,8 @@
 #pragma once
-#include "graft/pruned.hpp"
+#include "graft/peeled_index.hpp"
 namespace graft::index_detail {
 using namespace graft;
-inline Index metadata64(Graph g, const CutTree &tree) {
+inline Index metadata64(Graph g, const SeparatorTree &tree) {
     Index x;
     x.graph = std::move(g);
     x.owner = tree.owner;

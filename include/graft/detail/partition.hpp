@@ -53,7 +53,7 @@ struct Builder {
     U terminal;
     CutOptions options;
     CutBuildStats stats;
-    CutTree tree;
+    SeparatorTree tree;
     explicit Builder(U n, CutOptions o, bool repair = true)
         : balance(o.balance), terminal(o.leaf_size), options(std::move(o)) {
         tree.owner.assign(n, NONE);
@@ -492,7 +492,7 @@ struct Builder {
             recurse(std::move(right), id, depth + 1, path | (O(1) << depth));
     }
 };
-inline CutTree build_recursive_cut_tree(const Graph &g, CutOptions options, CutBuildStats *stats,
+inline SeparatorTree build_recursive_cut_tree(const Graph &g, CutOptions options, CutBuildStats *stats,
                                         bool repair = true) {
     need(options.balance > 0 && options.balance < .5 && options.leaf_size > 0,
          "invalid recursive-cut options");

@@ -12,10 +12,34 @@ The source package uses installed dependencies and excludes their source and bin
 
 ## Optional author STL adapter
 
-The [pinned STL author tree](https://github.com/mufarhan/stable_tree_labelling/tree/5a9f96c3ea17d89d98af8b0a86297f40e460979d) contains no standalone license file. Consult the authors before redistributing their implementation. This package builds without it by default. `src/author.cpp` marshals materialized CPU labels into upstream types and calls upstream Pareto Search or Label Search. Set `STL_ENABLE_AUTHOR=ON` and `STL_AUTHOR_DIR` for a separate local checkout. If Boost is installed outside the compiler search path, pass `STL_BOOST_INCLUDE`. CMake checks four source and header digests against [the pinned manifest](../data/author_sources.json). The author's graph has process-global state, so the adapter limits use to one live instance.
+Stable Tree Labelling (STL), including Label Search and Pareto Search, is
+described by Henning Koehler, Muhammad Farhan, and Qing Wang in
+[*Stable Tree Labelling for Accelerating Distance Queries on Dynamic Road Networks*](https://openproceedings.org/2025/conf/edbt/paper-127.pdf)
+(EDBT 2025).
 
-The initial standalone tree derives from GRAFT research snapshot `ca983411aa7e3cb46af6dc2a12b2b07042f48c6c`. The CUDA engine and query files match the corresponding phase-2 research sources after identifier normalization. The degree-one peeling routine implements the STL contraction rule using its own round and forest representation. GRAFT's interface matrix maintenance is separate from STL Pareto Search. Maintainers should confirm ownership and permissions for inherited research code.
+The [pinned STL author tree](https://github.com/mufarhan/stable_tree_labelling/tree/5a9f96c3ea17d89d98af8b0a86297f40e460979d)
+contains no standalone license file. The release excludes upstream source
+files and binaries. Obtain permission from the authors before redistributing
+their implementation.
+
+The files in [`adapters/stl/`](../adapters/stl/) translate materialized CPU
+labels into upstream types and call upstream Pareto Search or Label Search.
+Build the adapter with `-DGRAFT_ENABLE_STL_ADAPTER=ON` and
+`-DGRAFT_STL_SOURCE_DIR=/path/to/local/checkout`. If required, point
+`GRAFT_STL_BOOST_INCLUDE` to the local Boost header directory. CMake checks
+four source and header digests against the [pinned manifest](../data/author_sources.json).
+The upstream graph uses process-global state, which limits the adapter to one
+live instance per process.
+
+The initial standalone tree derives from GRAFT research snapshot
+`ca983411aa7e3cb46af6dc2a12b2b07042f48c6c`. The degree-one peeling routine
+implements the author STL contraction rule using GRAFT's round and forest
+representation. GRAFT's regional interface matrix maintenance uses bottom-up
+block elimination and top-down propagation. The release requires confirmation
+of contributor rights for inherited research code.
 
 ## GRAFT license
 
-The maintainers will choose the license. [MIT](https://opensource.org/license/mit) and [BSD-3-Clause](https://opensource.org/license/bsd-3-clause) offer permissive terms with notice requirements. [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) also includes an express contributor patent grant. [GPL-3.0](https://www.gnu.org/licenses/gpl-3.0.en.html) applies reciprocal distribution terms. The decision should cover contributor rights, third-party code, dataset fixtures, and the intended distribution model.
+The GRAFT license decision is pending. The source package currently contains no
+GRAFT license grant. Confirm contributor rights and dataset fixture provenance
+before publishing.

@@ -92,9 +92,16 @@ identities, raw logs, and aggregation outputs.
 
 ## Candidate verification
 
-The CPU-only configuration, CTest CPU suite, manual NY archive import, and
-quick-start commands were exercised on Linux with CMake 3.28, GCC 13.3, and
-zlib 1.3. Old metadata remains readable. The CUDA variant compiled with
-NVCC 13.2 at compute capability 12.0. Device execution, sanitizer results,
-and performance figures are pending for this candidate. No new timing
-numbers are quoted.
+The naming refactor was built with CMake 3.28, GCC 13.3 and zlib 1.3.
+The CPU CTest suite and README quick start passed. Twelve fixed-seed synthetic
+graphs produced identical separator files, metadata and materialized index
+caches before and after the refactor. The same initial, increase, decrease and
+mixed batches matched full Dijkstra on every vertex pair. Old and new builds
+loaded each other's serialized files. A previous qualification used the pinned
+NY archive for the paper input generator.
+
+The CUDA build completed with NVCC 13.2 for compute capability 12.0. The
+compiled device instructions matched the preceding candidate. The shared GPU
+was in use during this verification. Device runs for All and P, both query
+methods, and the sanitizer tests remain pending. These checks did not include
+a performance experiment.

@@ -1,14 +1,11 @@
 #pragma once
 #include "graft/index_data.hpp"
 #include "graft/detail/metadata_io.hpp"
-#include "graft/stl/index_data.hpp"
-#include <type_traits>
 
-static_assert(std::is_same_v<graft::IndexData, stl::IndexData>);
 namespace fixture {
 inline graft::IndexData wide() {
     using namespace graft;
-    CutTree tree;
+    SeparatorTree tree;
     tree.owner.resize(117);
     tree.parent = {0, 0, 1, 1, 0, 4};
     tree.depth = {0, 1, 2, 2, 1, 2};

@@ -1,5 +1,5 @@
 #include "graft/gpu.hpp"
-#include "graft/detail/query.cuh"
+#include "graft/detail/gpu_query.cuh"
 namespace graft {
 using gpu_detail::ck;
 struct GpuIndex::Impl {

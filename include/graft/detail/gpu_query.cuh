@@ -1,5 +1,5 @@
 #pragma once
-#include "graft/detail/engine.cuh"
+#include "graft/detail/gpu_maintenance.cuh"
 #include <cub/cub.cuh>
 namespace graft::gpu_detail {
 struct QTile {

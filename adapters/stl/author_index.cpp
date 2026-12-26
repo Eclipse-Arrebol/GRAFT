@@ -1,12 +1,12 @@
-#include "graft/author.hpp"
+#include "author_index.hpp"
 #include "road_network.h"
 #include <mutex>
-namespace graft {
+namespace graft::adapters::stl {
 namespace {
 std::mutex author_mutex;
 bool author_active = false;
 } // namespace
-struct Author::Impl {
+struct AuthorIndex::Impl {
     const Index &index;
     road_network::Graph graph;
     std::unique_ptr<road_network::ContractionIndex> labels;
@@ -35,18 +35,18 @@ struct Author::Impl {
             rows[v] = labels->get_contraction_label(v + 1).cut_index.distances();
     }
 };
-Author::Author(const Index &i) {
+AuthorIndex::AuthorIndex(const Index &i) {
     std::lock_guard<std::mutex> lock(author_mutex);
-    need(!author_active, "Upstream STL Graph has global state: only one author index may be alive");
+    need(!author_active, "The upstream STL graph permits one live index per process");
     impl = std::make_unique<Impl>(i);
     author_active = true;
 }
-Author::~Author() {
+AuthorIndex::~AuthorIndex() {
     impl.reset();
     std::lock_guard<std::mutex> lock(author_mutex);
     author_active = false;
 }
-void Author::reset() {
+void AuthorIndex::reset() {
     auto &x = *impl;
     for (U id : x.last_roads) {
         auto r = x.index.graph.roads[id];
@@ -60,7 +60,7 @@ void Author::reset() {
             x.rows[v][j] = value >= INF ? road_network::infinity : value;
         }
 }
-void Author::update(const std::vector<Change> &batch, bool pareto) {
+void AuthorIndex::update(const std::vector<Change> &batch, bool pareto) {
     auto &x = *impl;
     using Batch =
         std::vector<std::pair<std::pair<road_network::distance_t, road_network::distance_t>,
@@ -91,7 +91,7 @@ void Author::update(const std::vector<Change> &batch, bool pareto) {
             x.graph.LabelSearchDec(*x.labels, dec);
     }
 }
-std::vector<U> Author::values() const {
+std::vector<U> AuthorIndex::values() const {
     auto &x = *impl;
     std::vector<U> out(x.index.distance.size());
     for (U v = 0; v < x.index.graph.n; ++v)
@@ -99,7 +99,7 @@ std::vector<U> Author::values() const {
             out[x.index.offsets[v] + j] = std::min<U>(INF, x.rows[v][j]);
     return out;
 }
-U Author::query(U s, U t) const {
+U AuthorIndex::query(U s, U t) const {
     if (s == t)
         return 0;
     auto &x = *impl;
@@ -108,4 +108,4 @@ U Author::query(U s, U t) const {
         best = std::min(best, plus(x.rows[s][j], x.rows[t][j]));
     return best;
 }
-} // namespace graft
+} // namespace graft::adapters::stl

@@ -6,19 +6,19 @@
 #include <sstream>
 namespace graft::index_detail {
 namespace fs = std::filesystem;
-inline CutTree read_tree(const fs::path &p) {
+inline SeparatorTree read_tree(const fs::path &p) {
     std::ifstream f(p, std::ios::binary);
     char m[8];
     f.read(m, 8);
     need(std::string(m, 8) == "STRCNT01", "tree magic");
-    CutTree t;
+    SeparatorTree t;
     read_vec(f, t.owner);
     read_vec(f, t.parent);
     read_vec(f, t.depth);
     read_vec(f, t.path);
     return t;
 }
-inline void save_tree(const fs::path &p, const CutTree &t) {
+inline void save_tree(const fs::path &p, const SeparatorTree &t) {
     std::ofstream f(p, std::ios::binary);
     f.write("STRCNT01", 8);
     write_vec(f, t.owner);
@@ -26,7 +26,7 @@ inline void save_tree(const fs::path &p, const CutTree &t) {
     write_vec(f, t.depth);
     write_vec(f, t.path);
 }
-inline PrunedIndex assemble(Graph g, const CutTree &t) {
+inline PrunedIndex assemble(Graph g, const SeparatorTree &t) {
     auto c = contraction_detail::contract(g);
     PrunedIndex x;
     x.graph = std::move(g);

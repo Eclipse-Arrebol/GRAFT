@@ -7,9 +7,9 @@ enum class Materialization { All, BoundaryRows };
 enum class UpdateMode { Full, IncrementalPush, IncrementalPull };
 enum class QueryMethod { Direct, GroupedCache };
 struct GpuOptions {
-    // Zero preserves the phase-2 default: device memory / 256, rounded down.
+    // Zero uses total device memory divided by 256, rounded down to 256 bytes.
     Offset cache_budget_bytes = 0;
-    // Test hooks. Zero uses the device opt-in shared memory budget.
+    // Zero uses the device opt-in shared memory limit.
     Offset shared_memory_limit_bytes = 0;
     U bag_rows_per_group = 16;
 };

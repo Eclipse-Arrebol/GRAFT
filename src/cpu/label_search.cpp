@@ -1,11 +1,11 @@
 #include "graft/cpu.hpp"
-#ifdef GRAFT_STL_WITH_AUTHOR
-#include "graft/author.hpp"
+#ifdef GRAFT_WITH_STL_ADAPTER
+#include "author_index.hpp"
 #endif
 
 namespace graft {
 CpuAlgorithm default_cpu_algorithm() {
-#ifdef GRAFT_STL_WITH_AUTHOR
+#ifdef GRAFT_WITH_STL_ADAPTER
     return CpuAlgorithm::AuthorParetoSearch;
 #else
     return CpuAlgorithm::ReferenceLabelSearch;
@@ -20,7 +20,7 @@ const char *algorithm_name(CpuAlgorithm a) {
     case CpuAlgorithm::AuthorParetoSearch:
         return "cpu-author-ps";
     }
-    throw std::invalid_argument("Unknown CPU STL algorithm");
+    throw std::invalid_argument("Unknown CPU maintenance algorithm");
 }
 struct CpuIndex::Impl {
     const Index &index;
@@ -28,19 +28,19 @@ struct CpuIndex::Impl {
     RoadLookup lookup;
     CpuAlgorithm algorithm;
     std::unique_ptr<LabelSearch> reference;
-#ifdef GRAFT_STL_WITH_AUTHOR
-    std::unique_ptr<Author> author;
+#ifdef GRAFT_WITH_STL_ADAPTER
+    std::unique_ptr<adapters::stl::AuthorIndex> author;
 #endif
     Impl(const Index &i, CpuAlgorithm a)
         : index(i), metric(i.graph), lookup(i.graph), algorithm(a) {
         if (a == CpuAlgorithm::ReferenceLabelSearch)
             reference = std::make_unique<LabelSearch>(i);
         else {
-#ifdef GRAFT_STL_WITH_AUTHOR
-            author = std::make_unique<Author>(i);
+#ifdef GRAFT_WITH_STL_ADAPTER
+            author = std::make_unique<adapters::stl::AuthorIndex>(i);
 #else
             throw std::invalid_argument(
-                "Set STL_ENABLE_AUTHOR=ON and STL_AUTHOR_DIR to use author STL maintenance");
+                "Set GRAFT_ENABLE_STL_ADAPTER=ON and GRAFT_STL_SOURCE_DIR to use author STL maintenance");
 #endif
         }
     }
@@ -56,7 +56,7 @@ UpdateResult CpuIndex::update(const std::vector<RoadUpdate> &updates) {
         return {};
     if (p.reference)
         p.reference->update(changes);
-#ifdef GRAFT_STL_WITH_AUTHOR
+#ifdef GRAFT_WITH_STL_ADAPTER
     else
         p.author->update(changes, p.algorithm == CpuAlgorithm::AuthorParetoSearch);
 #endif
@@ -69,7 +69,7 @@ U CpuIndex::query(U source, U target) const {
     need(source < p.metric.n && target < p.metric.n, "invalid query vertex");
     if (p.reference)
         return p.index.query(p.reference->d, source, target);
-#ifdef GRAFT_STL_WITH_AUTHOR
+#ifdef GRAFT_WITH_STL_ADAPTER
     return p.author->query(source, target);
 #else
     throw std::logic_error("No CPU implementation");
@@ -86,7 +86,7 @@ std::vector<U> CpuIndex::query_batch(const std::vector<Query> &queries) const {
 std::vector<U> CpuIndex::values() const {
     if (impl_->reference)
         return impl_->reference->d;
-#ifdef GRAFT_STL_WITH_AUTHOR
+#ifdef GRAFT_WITH_STL_ADAPTER
     return impl_->author->values();
 #else
     throw std::logic_error("No CPU implementation");
@@ -97,7 +97,7 @@ void CpuIndex::reset() {
     p.metric = p.index.graph;
     if (p.reference)
         p.reference->reset();
-#ifdef GRAFT_STL_WITH_AUTHOR
+#ifdef GRAFT_WITH_STL_ADAPTER
     else
         p.author->reset();
 #endif

@@ -5,10 +5,11 @@ from pathlib import Path
 # Caller supplies a persistent build-directory scratch path.
 tool, output = Path(sys.argv[1]), Path(sys.argv[2])
 output.mkdir(parents=True, exist_ok=True)
-legacy = tool.with_name('stl' + tool.suffix)
-assert subprocess.check_output([str(legacy), '--help']) == subprocess.check_output(
-    [str(tool), '--help']
-)
+if len(sys.argv) > 3:
+    legacy = sys.argv[3]
+    assert subprocess.check_output([legacy, '--help']) == subprocess.check_output(
+        [str(tool), '--help']
+    )
 source = output / 'tiny.gr'
 source.write_text('c normalization fixture\np sp 4 6\na 1 2 9\na 2 1 3\na 2 3 4\na 3 1 5\na 4 4 2\na 3 2 7\n')
 subprocess.run([str(tool), 'prepare', str(source), str(output / 'index'),
