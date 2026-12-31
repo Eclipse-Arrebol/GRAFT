@@ -38,6 +38,8 @@ of contributor rights for inherited research code.
 
 ## GRAFT license
 
-The GRAFT license decision is pending. The source package currently contains no
-GRAFT license grant. Confirm contributor rights and dataset fixture provenance
-before publishing.
+The [GRAFT license](../LICENSE) covers the original GRAFT source code
+for non-commercial academic research and reproducibility. It does not
+grant rights to third-party software, datasets, or the upstream Stable
+Tree Labelling implementation. Verify the provenance of dataset fixtures
+before distributing them.

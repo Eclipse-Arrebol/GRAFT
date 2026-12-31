@@ -214,7 +214,19 @@ reproduction record. Bibliographic metadata will follow the manuscript.
 
 ## License and acknowledgments
 
-The GRAFT license decision is pending. This candidate uses zlib and optionally
-the NVIDIA CUDA Toolkit. GRAFT implements both CPU search methods locally.
-For the original Stable Tree Labelling paper and historical baseline, see
+Copyright © 2026 GRAFT contributors. All rights reserved.
+
+You may download, run, and modify the original GRAFT source code locally for
+non-commercial academic research or non-commercial reproduction of the
+results reported in the paper. Commercial use and redistribution require
+prior written permission from the copyright holders. See [LICENSE](LICENSE)
+for the full terms.
+
+If you use GRAFT in your research, please cite the paper listed under
+[Citation](#citation).
+
+GRAFT uses zlib and optionally the NVIDIA CUDA Toolkit. Third-party software
+and datasets remain subject to their own terms. GRAFT implements both CPU
+search methods locally. For the original Stable Tree Labelling paper and
+historical baseline, see
 [Third-party dependencies and provenance](docs/third-party.md).
